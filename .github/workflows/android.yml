@@ -4,7 +4,7 @@ name: Construir APK CREADOR X
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
@@ -18,10 +18,10 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Configurar Android
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Instalar SDK Android
         run: |
@@ -30,24 +30,27 @@ jobs:
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
 
       - name: Descomprimir proyecto
         run: |
-          mkdir extracted
+          mkdir -p extracted
           unzip -o CREADOR_X_v0.1_GitHub.zip -d extracted
 
       - name: Encontrar proyecto
         run: |
           PROJECT_FILE=$(find extracted -type f -name settings.gradle | head -n 1)
+
           if [ -z "$PROJECT_FILE" ]; then
             echo "No se encontró settings.gradle"
             exit 1
           fi
+
           echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
 
       - name: Construir APK
-        run: gradle -p "$PROJECT_DIR" :app:assembleDebug
+        run: |
+          gradle -p "$PROJECT_DIR" :app:assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
